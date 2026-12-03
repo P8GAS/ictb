@@ -60,3 +60,29 @@ impl Shoot {
         }
     }
 }
+
+#[cfg(test)] 
+mod tests {
+    use super::*;
+
+    macro_rules! assert_approx_eq {
+        ($a:expr, $b:expr) => { assert_approx_eq!($a, $b, 1e-2) };
+        ($a:expr, $b:expr, $ep:expr) => { assert!(($a - $b).abs() <= $ep, "assertion failed: {} != {}", $a, $b) };
+    }
+
+    #[test]
+    fn shooting_basics() {
+        let shoot: Shoot = Shoot::new(2.1, 4.5, 7.24, 3.048).unwrap();
+        assert_approx_eq!(shoot.get_rising_time(), 0.7);
+        assert_approx_eq!(shoot.get_falling_time(), 0.54);
+        assert_approx_eq!(shoot.get_vx(), 5.82);
+        assert_approx_eq!(shoot.get_vy(), 6.86);
+    }
+
+    #[test]
+    fn buckets_made() {
+        let shoot: Shoot = Shoot::new(2.1, 4.5, 7.24, 3.048).unwrap();
+        assert_eq!(shoot.is_bucketed(shoot.get_vx(), shoot.get_vy()), true);
+        assert_eq!(shoot.is_bucketed(5.7, 6.7), false);
+    }
+}
