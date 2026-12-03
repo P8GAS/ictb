@@ -1,6 +1,8 @@
 use getset::{Getters, Setters};
 
 const G: f32 = 9.81; // acceleration due to gravity in m/s^2
+const BALL_RADIUS: f32 = 0.1194; // radius of the ball
+const RIM_RADIUS: f32 = 0.2286; // diameter of the rim
 
 #[derive(Getters, Setters)]
 pub struct Shoot {
@@ -16,8 +18,8 @@ pub struct Shoot {
 
 impl Shoot {
     pub fn new(sh: f32, hp: f32, bd: f32, bh: f32) -> Result<Shoot, &'static str> {
-        if sh <= 1.0 || sh > hp || bh <= 0.0 { 
-            return Err("Invalid parameters: start_height must be > 1.0 and <= highest_point, basket_height must be > 0.0"); 
+        if sh <= 1.0 || sh > hp || bh <= 0.0 || bd <= 0.0 || hp <= bh { 
+            return Err("Invalid parameters: start_height must be > 1.0 and <= highest_point, basket_height must be > 0.0, basket_distance must be > 0.0"); 
         }
         
         Ok(Shoot { 
@@ -29,18 +31,32 @@ impl Shoot {
     }
 
     pub fn get_rising_time(&self) -> f32 {
-        ((2.0 * (self.highest_point() - self.start_height())) / G).sqrt()
+        ((2.0 * (self.highest_point - self.start_height)) / G).sqrt()
     }
 
     pub fn get_falling_time(&self) -> f32 {
-        ((2.0 * (self.highest_point() - self.basket_height())) / G).sqrt()
+        ((2.0 * (self.highest_point - self.basket_height)) / G).sqrt()
     }
 
     pub fn get_vx(&self) -> f32 {
-        self.basket_distance() / (self.get_falling_time() + self.get_rising_time())
+        self.basket_distance / (self.get_falling_time() + self.get_rising_time())
     }
 
     pub fn get_vy(&self) -> f32 {
         G * self.get_rising_time()
+    }
+
+    pub fn is_bucketed(&self, vx: f32, vy: f32) -> bool {
+        let a: f32 = 1.0/2.0 * G;
+        let b: f32 = -vy;
+        let c: f32 = self.basket_height - self.start_height;
+
+        let delta = b*b - 4.0*a*c;
+        if delta <= 0.0 { false }
+        else {
+            let t: f32 = (-b + delta.sqrt()) / (2.0 * a);
+            let x: f32 = vx * t;
+            x <= self.basket_distance + RIM_RADIUS - BALL_RADIUS && x >= self.basket_distance - RIM_RADIUS + BALL_RADIUS
+        }
     }
 }
