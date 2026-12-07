@@ -4,27 +4,27 @@ const G: f32 = 9.81; // acceleration due to gravity in m/s^2
 const BALL_RADIUS: f32 = 0.1194;
 const RIM_RADIUS: f32 = 0.2286;
 
-#[derive(Getters, Setters)]
-pub struct Shoot {
-    #[getset(get, set(pub))]
+#[derive(Getters, Setters, Clone)]
+pub struct Shot {
+    #[getset(get = "pub", set = "pub")]
     start_height: f32, // starting height of the ball's center
-    #[getset(get, set(pub))]
+    #[getset(get = "pub", set = "pub")]
     highest_point: f32, // highest point of the arc followed by the ball's center
-    #[getset(get, set(pub))]
+    #[getset(get = "pub", set = "pub")]
     basket_distance: f32, // horizontal distance between the basket's center and the ball's center
-    #[getset(get, set(pub))]
+    #[getset(get = "pub", set = "pub")]
     basket_height: f32, // height of the basket
 }
 
-impl Shoot {
-    pub fn new(sh: f32, hp: f32, bd: f32, bh: f32) -> Result<Shoot, &'static str> {
+impl Shot {
+    pub fn new(sh: f32, hp: f32, bd: f32, bh: f32) -> Result<Shot, &'static str> {
         if sh <= 1.0 || sh > hp || bh <= 0.0 || bd <= 0.0 || hp <= bh {
             return Err(
                 "Invalid parameters: start_height must be > 1.0 and <= highest_point, basket_height must be > 0.0, basket_distance must be > 0.0",
             );
         }
 
-        Ok(Shoot {
+        Ok(Shot {
             start_height: sh,
             highest_point: hp,
             basket_distance: bd,
@@ -106,44 +106,44 @@ mod tests {
     }
 
     #[test]
-    fn shooting_basics() {
-        let shoot: Shoot = Shoot::new(2.1, 4.5, 7.24, 3.048).unwrap();
-        assert_approx_eq!(shoot.get_rising_time(), 0.7);
-        assert_approx_eq!(shoot.get_falling_time(), 0.54);
-        assert_approx_eq!(shoot.get_vx(), 5.82);
-        assert_approx_eq!(shoot.get_vy(), 6.86);
+    fn shoting_basics() {
+        let shot: Shot = Shot::new(2.1, 4.5, 7.24, 3.048).unwrap();
+        assert_approx_eq!(shot.get_rising_time(), 0.7);
+        assert_approx_eq!(shot.get_falling_time(), 0.54);
+        assert_approx_eq!(shot.get_vx(), 5.82);
+        assert_approx_eq!(shot.get_vy(), 6.86);
     }
 
     #[test]
     fn buckets_made() {
-        let shoot: Shoot = Shoot::new(2.1, 4.5, 7.24, 3.048).unwrap();
-        assert_eq!(shoot.is_bucketed(shoot.get_vx(), shoot.get_vy()), true);
-        assert_eq!(shoot.is_bucketed(5.7, 6.7), false);
+        let shot: Shot = Shot::new(2.1, 4.5, 7.24, 3.048).unwrap();
+        assert_eq!(shot.is_bucketed(shot.get_vx(), shot.get_vy()), true);
+        assert_eq!(shot.is_bucketed(5.7, 6.7), false);
 
-        let shoot2: Shoot = Shoot::new(2.1, 3.06, 7.24, 3.048).unwrap();
+        let shot2: Shot = Shot::new(2.1, 3.06, 7.24, 3.048).unwrap();
         assert_eq!(
-            shoot2.rim_touched(
-                shoot2.get_vx(),
-                shoot2.get_vy(),
-                shoot2.basket_distance - RIM_RADIUS
+            shot2.rim_touched(
+                shot2.get_vx(),
+                shot2.get_vy(),
+                shot2.basket_distance - RIM_RADIUS
             ),
             true
         );
-        assert_eq!(shoot2.is_bucketed(shoot2.get_vx(), shoot2.get_vy()), false);
+        assert_eq!(shot2.is_bucketed(shot2.get_vx(), shot2.get_vy()), false);
         assert_eq!(
-            shoot.rim_touched(
-                shoot.get_vx() * 1.012,
-                shoot.get_vy(),
-                shoot.basket_distance + RIM_RADIUS
+            shot.rim_touched(
+                shot.get_vx() * 1.012,
+                shot.get_vy(),
+                shot.basket_distance + RIM_RADIUS
             ),
             true
         );
 
-        let x = shoot.basket_distance * 1.012;
-        assert!((x - shoot.basket_distance).abs() < RIM_RADIUS - BALL_RADIUS);
+        let x = shot.basket_distance * 1.012;
+        assert!((x - shot.basket_distance).abs() < RIM_RADIUS - BALL_RADIUS);
 
         assert_eq!(
-            shoot.is_bucketed(shoot.get_vx() * 1.012, shoot.get_vy()),
+            shot.is_bucketed(shot.get_vx() * 1.012, shot.get_vy()),
             false
         );
     }
