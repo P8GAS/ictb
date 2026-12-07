@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 getset = "0.1.7"
+rand = "0.10.4"
