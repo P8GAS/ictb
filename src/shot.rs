@@ -2,7 +2,7 @@ use getset::{Getters, Setters};
 
 const G: f32 = 9.81; // acceleration due to gravity in m/s^2
 const BALL_RADIUS: f32 = 0.1194;
-const RIM_RADIUS: f32 = 0.2286;
+pub(crate) const RIM_RADIUS: f32 = 0.2286;
 
 #[derive(Getters, Setters, Clone)]
 pub struct Shot {

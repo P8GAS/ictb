@@ -1,4 +1,6 @@
-use crate::{bench::Bench, shot::Shot};
+use egui::{Pos2, Stroke, Vec2};
+
+use crate::{bench::Bench, shot::RIM_RADIUS, shot::Shot};
 
 pub struct Gui {
     result: Option<f32>,
@@ -44,6 +46,65 @@ impl Gui {
             self.result = Some(bench.run());
         }
     }
+
+    pub fn display_plot(&mut self, ui: &mut egui::Ui) {
+        let size: Vec2 = egui::vec2(ui.available_width(), ui.available_height());
+        let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
+        let mut rect = response.rect.shrink(8.0);
+        rect.min.x += 30.0; // just to be pretty
+        rect.max.x -= 100.0; // set the rect.right() to the basket x
+
+        let scale: f32 = (rect.width() / 16.0).min(rect.height() / 7.0);
+
+        self.display_trajectory(&painter, rect, scale);
+        self.display_basket(&painter, rect, scale);
+    }
+
+    pub fn display_trajectory(&mut self, painter: &egui::Painter, rect: egui::Rect, scale: f32) {
+        let duration: f32 = self.shot.get_rising_time() + self.shot.get_falling_time();
+
+        let parts: i32 = 50;
+
+        for i in 0..=parts {
+            let t: f32 = duration * (i as f32 / parts as f32);
+            let (x, y) = self
+                .shot
+                .position_at(t, self.shot.get_vx(), self.shot.get_vy());
+            let point: Pos2 = self.to_screen(x, y, scale, rect);
+
+            painter.circle_filled(point, 2.5, egui::Color32::from_rgb(155, 255, 200));
+        }
+    }
+
+    pub fn display_basket(&mut self, painter: &egui::Painter, rect: egui::Rect, scale: f32) {
+        let front_rim: Pos2 = self.to_screen(
+            *self.shot.basket_distance() - RIM_RADIUS,
+            *self.shot.basket_height(),
+            scale,
+            rect,
+        );
+
+        let back_rim: Pos2 = self.to_screen(
+            *self.shot.basket_distance() + RIM_RADIUS,
+            *self.shot.basket_height(),
+            scale,
+            rect,
+        );
+
+        let stroke: Stroke = Stroke {
+            width: (4.0),
+            color: (egui::Color32::from_rgb(255, 105, 0)),
+        };
+
+        painter.line_segment([front_rim, back_rim], stroke);
+    }
+
+    pub fn to_screen(&mut self, x: f32, y: f32, scale: f32, rect: egui::Rect) -> Pos2 {
+        egui::pos2(
+            rect.right() + (x - self.shot.basket_distance()) * scale,
+            rect.bottom() - y * scale,
+        )
+    }
 }
 
 fn setting_slider(
@@ -64,8 +125,12 @@ impl eframe::App for Gui {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
             self.display_settings(ui);
-            self.display_events(ui);
-            self.display_result(ui);
+            ui.horizontal(|ui| {
+                self.display_events(ui);
+                self.display_result(ui);
+            });
+
+            self.display_plot(ui);
         });
     }
 }

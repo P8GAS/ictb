@@ -14,10 +14,10 @@ impl Bench {
     }
 
     pub fn run(&self) -> f32 {
-        let mut made = 0;
+        let mut made: i32 = 0;
         for _ in 0..self.tries {
-            let vx = self.shot.get_vx() + (rand::random::<f32>() - 0.5) * 0.1;
-            let vy = self.shot.get_vy() + (rand::random::<f32>() - 0.5) * 0.1;
+            let vx: f32 = self.shot.get_vx() + (rand::random::<f32>() - 0.5) * 0.1;
+            let vy: f32 = self.shot.get_vy() + (rand::random::<f32>() - 0.5) * 0.1;
 
             if self.shot.is_bucketed(vx, vy) {
                 made += 1;
