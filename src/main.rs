@@ -1,12 +1,18 @@
 mod bench;
-mod shoot;
+mod gui;
+mod shot;
 
-use bench::Bench;
-use shoot::Shoot;
+use eframe::{egui, run_native};
 
-fn main() {
-    let shoot: Shoot = Shoot::new(2.1, 4.5, 7.24, 3.048).unwrap();
-    let bench: Bench = Bench::new(10000, shoot);
+use gui::Gui;
 
-    println!("{}", bench.run());
+fn main() -> eframe::Result<()> {
+    run_native(
+        "Shooting simulator",
+        eframe::NativeOptions {
+            viewport: egui::ViewportBuilder::default().with_inner_size((800.0, 400.0)),
+            ..Default::default()
+        },
+        Box::new(|cc| Ok(Box::new(Gui::new(cc)))),
+    )
 }
